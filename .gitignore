@@ -1,0 +1,47 @@
+# Ambientes virtuais
+.venv/
+venv/
+env/
+ENV/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Dados gerados e dados brutos locais
+data/raw/*.csv
+data/processed/*
+!data/processed/.gitkeep
+
+# Artefatos e arquivos temporários
+*.tmp
+*.temp
+*.log
+*.bak
+*.swp
+*.joblib
+*.pkl
+*.pickle
+*.h5
+*.pt
+*.onnx
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Credenciais
+.env
+.env.*
+*.pem
+*.key
+secrets.*
+
