@@ -413,9 +413,9 @@ Cada fase concluída foi registrada separadamente e integrada à `main`. O repos
 
 Link do repositório: https://github.com/fernandababeto-byte/projeto-recuperacao-doenca-cardiaca
 
-Link do vídeo: <ADICIONAR_LINK_APÓS_A_PUBLICAÇÃO>
+Link do vídeo: https://drive.google.com/file/d/1lRxmjctaMpH7cLKqcM8oUq1yZrt6-zmY/view?usp=sharing
 
-O link do vídeo será atualizado após a publicação da apresentação.
+O vídeo da apresentação está disponível no link acima.
 
 ## 19. Uso responsável
 
