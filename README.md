@@ -276,7 +276,7 @@ O hash permite verificar que o CSV local é o mesmo utilizado na execução fina
 Como o repositório ainda não foi publicado, use o placeholder abaixo:
 
 ```bash
-git clone <URL_DO_REPOSITORIO>
+git clone https://github.com/fernandababeto-byte/projeto-recuperacao-doenca-cardiaca.git
 cd projeto-recuperacao-doenca-cardiaca
 python -m venv .venv
 ```
@@ -316,7 +316,7 @@ Cada fase concluída foi registrada separadamente e integrada à `main`. Nenhum 
 
 ## 18. Entregáveis
 
-Link do repositório: <URL_DO_REPOSITORIO>
+Link do repositório: https://github.com/fernandababeto-byte/projeto-recuperacao-doenca-cardiaca
 
 Link do vídeo: <ADICIONAR_LINK_APÓS_A_PUBLICAÇÃO>
 
