@@ -368,7 +368,7 @@ O hash permite verificar que o CSV local é o mesmo utilizado na execução fina
 
 ## 15. Como executar o projeto
 
-Como o repositório ainda não foi publicado, use o placeholder abaixo:
+Para executar o projeto localmente, clone o repositório público e configure o ambiente conforme abaixo:
 
 ```bash
 git clone https://github.com/fernandababeto-byte/projeto-recuperacao-doenca-cardiaca.git
@@ -407,7 +407,7 @@ O desenvolvimento incremental foi organizado nas branches reais:
 - `fase/documentacao-final`
 - `main`
 
-Cada fase concluída foi registrada separadamente e integrada à `main`. Nenhum remote ou endereço de publicação é presumido nesta documentação.
+Cada fase concluída foi registrada separadamente e integrada à `main`. O repositório público do projeto está disponível em: https://github.com/fernandababeto-byte/projeto-recuperacao-doenca-cardiaca
 
 ## 18. Entregáveis
 
@@ -415,7 +415,7 @@ Link do repositório: https://github.com/fernandababeto-byte/projeto-recuperacao
 
 Link do vídeo: <ADICIONAR_LINK_APÓS_A_PUBLICAÇÃO>
 
-Os links serão atualizados após a publicação do repositório e do vídeo.
+O link do vídeo será atualizado após a publicação da apresentação.
 
 ## 19. Uso responsável
 
