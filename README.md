@@ -1,40 +1,329 @@
-# Projeto de Recuperação — Predição de Doenças Cardíacas
+# Projeto de Recuperação — Predição de Doença Cardíaca com Machine Learning
 
 **Instituição:** SCTEC  
 **Curso:** Fundamentos de Programação, Dados e Machine Learning [T2]
 
-## Contexto
+Projeto acadêmico de classificação binária sobre dados relacionados à saúde. As previsões são análises estatísticas para fins didáticos e não constituem diagnóstico médico, recomendação clínica ou dispositivo médico.
 
-Desenvolvimento de um pipeline preditivo para identificar se um paciente possui propensão a doenças cardíacas.
+## 1. Visão geral
 
-## Escopo previsto
+O projeto estuda a variável-alvo `HeartDisease` e compara K-Nearest Neighbors (KNN) com Árvore de Decisão. A classe positiva é `Yes`, tratada como especialmente relevante na avaliação. Como a base é desbalanceada, accuracy isolada não é suficiente: são avaliadas também balanced accuracy, precision, recall, F1-score, specificity, falsos positivos (FP) e falsos negativos (FN).
 
-- **Variável-alvo:** HeartDisease
-- **Classes:** Yes e No
-- **Modelos previstos:** KNN e Árvore de Decisão
-- **Nova variável obrigatória prevista:** Dias_Saude_Debilitada = PhysicalHealth + MentalHealth
+O resultado é um protótipo acadêmico de apoio à análise e à triagem hipotética. Ele não diagnostica doença, não estabelece causalidade e não está pronto para uso clínico.
 
-**Status:** Projeto em desenvolvimento.
+## 2. Objetivos
 
-O desenvolvimento será incremental, com branches e commits semânticos. Resultados, métricas e conclusões serão incluídos somente após as etapas de análise e modelagem correspondentes.
+- Compreender os dados por meio de EDA.
+- Realizar limpeza justificada e preservadora de informação.
+- Construir uma feature derivada.
+- Preparar corretamente variáveis numéricas e categóricas.
+- Prevenir data leakage.
+- Preservar o teste com distribuição natural e balancear somente o treino.
+- Comparar KNN e Árvore de Decisão em múltiplas configurações.
+- Comparar desempenho de treino e teste para analisar overfitting.
+- Interpretar matrizes de confusão, FP e FN.
+- Selecionar o modelo final por uma regra previamente definida.
 
-## Estrutura de diretórios
+## 3. Dataset
 
-    projeto-recuperacao-doenca-cardiaca/
-    ├── data/
-    │   ├── raw/                 # Base original (não versionada)
-    │   └── processed/           # Dados produzidos (não versionados)
-    ├── docs/                    # Planejamento e critérios de avaliação
-    ├── images/                  # Visualizações do projeto
-    ├── notebooks/               # Notebook de desenvolvimento
-    ├── src/                     # Código-fonte reutilizável
-    ├── .gitignore
-    ├── README.md
-    └── requirements.txt
+Arquivo utilizado: `data/raw/heart_2020_cleaned.csv`.
 
-## Base de dados
+- Base original: 319.795 registros e 18 colunas.
+- Variável-alvo: `HeartDisease`.
+- Mapeamento: `No = 0` e `Yes = 1`.
+- Valores ausentes na base original: 0.
+- Duplicados exatos: 18.078 registros, aproximadamente 5,653% da base original.
+- Após a remoção de duplicados: 301.717 registros.
 
-Link oficial: [heart_2020_cleaned.csv](https://drive.google.com/file/d/1hWWx6LmSOSCc3U-_aqzCrlWKMbosVLWC/view?usp=sharing)
+Distribuição de `HeartDisease` após a limpeza:
 
-O arquivo local esperado é data/raw/heart_2020_cleaned.csv. A base original deve permanecer inalterada.
+| Classe | Registros | Percentual |
+|---|---:|---:|
+| No | 274.456 | 90,9647% |
+| Yes | 27.261 | 9,0353% |
 
+Há forte desbalanceamento entre as classes. A referência já documentada para o arquivo é [heart_2020_cleaned.csv](https://drive.google.com/file/d/1hWWx6LmSOSCc3U-_aqzCrlWKMbosVLWC/view?usp=sharing); não são feitas afirmações adicionais sobre origem ou licença.
+
+## 4. Variáveis
+
+A base original contém 17 preditoras e uma variável-alvo. No fluxo de preparação, foram usadas cinco preditoras numéricas (`BMI`, `PhysicalHealth`, `MentalHealth`, `SleepTime` e `Dias_Saude_Debilitada`) e 13 categóricas.
+
+Foi criada a feature:
+
+```text
+Dias_Saude_Debilitada = PhysicalHealth + MentalHealth
+```
+
+Ela representa a soma dos dias de comprometimento físico e mental, com intervalo compatível com 0 a 60. As variáveis originais foram mantidas. Essa decisão pode introduzir redundância entre a feature derivada, `PhysicalHealth` e `MentalHealth`, reconhecida como limitação. Após a engenharia de atributos, o dataframe de features possui 19 colunas, com 18 preditoras em `X` e o alvo separado.
+
+## 5. Estrutura do projeto
+
+```text
+projeto-recuperacao-doenca-cardiaca/
+├── data/
+│   ├── processed/
+│   │   └── .gitkeep
+│   └── raw/
+│       └── heart_2020_cleaned.csv
+├── docs/
+│   ├── checklist_avaliacao.md
+│   └── plano_fases.md
+├── notebooks/
+│   └── projeto_recuperacao_doenca_cardiaca.ipynb
+├── .gitignore
+├── README.md
+└── requirements.txt
+```
+
+- `data/raw/`: dataset local utilizado; o CSV é ignorado pelo Git.
+- `data/processed/`: diretório reservado, sem CSV processado criado.
+- `docs/`: planejamento e checklist de avaliação.
+- `notebooks/`: notebook oficial com as seis fases e outputs preservados.
+- `requirements.txt`: dependências do ambiente Python.
+
+## 6. Metodologia
+
+### 6.1 Fase 1 — Análise Exploratória dos Dados
+
+A EDA examinou dimensões, tipos, estatísticas descritivas, distribuições, categorias, correlações, duplicados, ausências, possíveis outliers e a distribuição do alvo. Foram analisadas visualmente variáveis relevantes e associações descritivas. Nenhuma limpeza foi aplicada antes dessa análise inicial, evitando mascarar características da base original.
+
+### 6.2 Fase 2 — Limpeza dos dados
+
+Foram removidos somente os 18.078 duplicados exatos, resultando em 301.717 registros. Não houve imputação, pois não havia nulos. Possíveis outliers foram avaliados e preservados: não foram aplicados clipping, winsorization ou remoção indiscriminada, pois valores extremos podem representar observações reais e sua remoção sem justificativa poderia distorcer a base.
+
+### 6.3 Fase 3 — Engenharia de atributos
+
+Foi criada `Dias_Saude_Debilitada = PhysicalHealth + MentalHealth` para sintetizar dias de comprometimento físico e mental. As componentes originais foram mantidas, e a possível redundância é explicitamente reconhecida.
+
+### 6.4 Fase 4 — Preparação e prevenção de data leakage
+
+O split estratificado usou 80% dos registros para treino, 20% para teste, `test_size=0.20` e `random_state=42`:
+
+| Conjunto | Classe 0 | Classe 1 | Total |
+|---|---:|---:|---:|
+| Treino antes do balanceamento | 219.564 | 21.809 | 241.373 |
+| Teste | 54.892 | 5.452 | 60.344 |
+| Treino após RandomUnderSampler | 21.809 | 21.809 | 43.618 |
+
+O `RandomUnderSampler` foi aplicado exclusivamente ao treino. O mesmo subconjunto balanceado foi usado nos dois fluxos para uma comparação coerente. O teste permaneceu com sua prevalência natural.
+
+Para KNN, `StandardScaler` foi ajustado apenas nas cinco variáveis numéricas e `OneHotEncoder(handle_unknown="ignore", drop="if_binary")` nas categóricas. Para a Árvore, as numéricas não receberam escala; as categóricas receberam o mesmo tipo de encoder, com representação CSR `float32`. A transformação resultou em 42 atributos.
+
+#### Prevenção de data leakage
+
+- O split ocorreu antes do balanceamento.
+- Scaler e encoder foram ajustados somente no treino.
+- O teste recebeu apenas transformação, sem participar de ajustes.
+- O balanceamento usou somente o treino.
+- Nenhuma informação do teste foi usada para ajustar scaler, encoder ou balanceamento.
+
+### 6.5 Fase 5 — Modelagem
+
+Foram avaliadas as configurações KNN `K=3`, `K=5`, `K=7` e `K=9`, com `weights="uniform"`, distância de Minkowski com `p=2`, `algorithm="brute"`, `n_jobs=-1` e previsões em lotes para controle de memória. A melhor configuração KNN foi `K=9`.
+
+Para Árvore de Decisão foram avaliadas `max_depth=3`, `max_depth=5`, `max_depth=7` e `max_depth=None`. A melhor configuração controlada foi `max_depth=7`. A árvore sem limite apresentou forte overfitting: desempenho quase perfeito no treino e queda relevante no teste.
+
+### 6.6 Fase 6 — Avaliação final
+
+Os finalistas foram avaliados com Classification Reports, matrizes de confusão absolutas e normalizadas, TN, FP, FN, TP, accuracy, balanced accuracy, precision, recall, F1, specificity, FPR, FNR, tempos de predição e análise operacional dos erros. A escolha final foi aplicada por regra dinâmica e reproduzível.
+
+## 7. Métricas de avaliação
+
+### Accuracy
+
+Proporção total de previsões corretas. Em base desbalanceada, pode ocultar desempenho insuficiente na classe minoritária.
+
+### Balanced Accuracy
+
+Média do desempenho entre as classes, dando avaliação mais equilibrada.
+
+### Precision — classe Yes
+
+Entre os casos previstos como positivos, quantos realmente são positivos.
+
+### Recall / Sensibilidade — classe Yes
+
+Entre os positivos reais, quantos o modelo identifica.
+
+### F1-score
+
+Média harmônica entre precision e recall.
+
+### Specificity
+
+Capacidade de reconhecer corretamente a classe negativa.
+
+### False Positive Rate — FPR
+
+Proporção de negativos reais classificados incorretamente como positivos.
+
+### False Negative Rate — FNR
+
+Proporção de positivos reais classificados incorretamente como negativos.
+
+Devido ao forte desbalanceamento, nenhuma decisão foi tomada apenas pela accuracy.
+
+## 8. Resultados dos modelos finalistas
+
+| Métrica | KNN — K=9 | Árvore — max_depth=7 |
+|---|---:|---:|
+| Accuracy | 0.7080 | 0.7522 |
+| Balanced accuracy | 0.7298 | 0.7315 |
+| Precision — Yes | 0.2020 | 0.2238 |
+| Recall — Yes | 0.7564 | 0.7062 |
+| F1 — Yes | 0.3188 | 0.3399 |
+| Specificity | 0.7031 | 0.7568 |
+| FNR | 0.2436 | 0.2938 |
+| Tempo de predição no teste | 5.7728 s | 0.0041 s |
+
+A Árvore tem maior accuracy, balanced accuracy, precision, F1 e specificity, além de ser muito mais rápida. O KNN tem maior recall para `Yes` e menor FNR. Portanto, não existe vencedor universal independente do objetivo.
+
+## 9. Análise das matrizes de confusão
+
+| Modelo | TN | FP | FN | TP |
+|---|---:|---:|---:|---:|
+| KNN — K=9 | 38.597 | 16.295 | 1.328 | 4.124 |
+| Árvore — max_depth=7 | 41.540 | 13.352 | 1.602 | 3.850 |
+
+O KNN produziu 274 FN a menos, redução aproximada de 17,10% em relação à Árvore. A Árvore produziu 2.943 FP a menos. Assim, o KNN prioriza sensibilidade; a Árvore privilegia specificity e menor carga de falsos alertas.
+
+Um FN é um registro realmente `Yes` previsto como `No`. Em uma triagem hipotética, isso poderia contribuir para falsa sensação de segurança, sem permitir afirmar efeitos clínicos reais. Um FP é um registro `No` previsto como `Yes`; em contexto real, poderia ampliar alertas, avaliações, encaminhamentos, custos, ansiedade e carga operacional. Essas consequências não foram medidas pelo projeto.
+
+## 10. Modelo final selecionado
+
+**KNN com K=9** foi selecionado pela seguinte regra:
+
+1. maior recall da classe Yes;
+2. menor FNR;
+3. maior balanced accuracy;
+4. maior F1;
+5. maior specificity;
+6. maior precision;
+7. menor tempo de predição.
+
+| Métrica do KNN final | Valor |
+|---|---:|
+| Recall Yes | 0.7564 |
+| FNR | 0.2436 |
+| Balanced accuracy | 0.7298 |
+| F1 Yes | 0.3188 |
+| Specificity | 0.7031 |
+| Precision Yes | 0.2020 |
+| Accuracy | 0.7080 |
+| Tempo de predição | 5.7728 s |
+| TP / FN / FP / TN | 4.124 / 1.328 / 16.295 / 38.597 |
+
+O KNN venceu porque a prioridade acadêmica definida foi recall de `Yes` e menor FNR, reduzindo FN. Isso não o torna universalmente superior: sua precision para `Yes` é 0.2020, há 16.295 FP, a specificity é menor que a da Árvore, a predição é muito mais lenta e a interpretabilidade é menor.
+
+## 11. Modelo alternativo
+
+**Árvore de Decisão com max_depth=7** é uma alternativa operacionalmente atraente quando a prioridade for reduzir FP, aumentar specificity, aumentar precision e F1, reduzir drasticamente o tempo de predição, aumentar interpretabilidade ou reduzir carga de alertas.
+
+| Métrica da Árvore | Valor |
+|---|---:|
+| Accuracy | 0.7522 |
+| Balanced accuracy | 0.7315 |
+| Precision Yes | 0.2238 |
+| Recall Yes | 0.7062 |
+| F1 Yes | 0.3399 |
+| Specificity | 0.7568 |
+| FNR | 0.2938 |
+| Tempo de predição | 0.0041 s |
+
+Nenhum dos modelos domina o outro em todos os critérios.
+
+## 12. Análise de overfitting
+
+As métricas de treino e teste foram comparadas. No KNN, o gap diminuiu progressivamente conforme `K` aumentou e `K=9` apresentou o melhor equilíbrio entre as configurações avaliadas. A Árvore com `max_depth=7` manteve boa proximidade entre treino e teste. Já a Árvore sem limite atingiu desempenho quase perfeito no treino e sofreu queda significativa no teste, caracterizando forte overfitting; por isso não foi selecionada.
+
+## 13. Limitações
+
+### Random Under Sampling
+
+O balanceamento foi aplicado apenas ao treino, removendo registros da classe majoritária. Isso pode descartar informação útil; outros métodos devem ser avaliados em trabalhos futuros.
+
+### Desbalanceamento natural
+
+O teste permaneceu desbalanceado, com baixa prevalência de `Yes`. Accuracy e weighted average podem parecer elevadas pela influência da classe `No`.
+
+### Feature engineering
+
+`Dias_Saude_Debilitada` usa `PhysicalHealth` e `MentalHealth`; manter a feature derivada e suas componentes pode introduzir redundância.
+
+### Uso do conjunto de teste
+
+No contexto acadêmico, o teste foi utilizado na comparação final das configurações. Isso limita a força de generalização da estimativa final.
+
+### Validação externa, viés e drift
+
+Não foram realizadas validações em outra base, temporal, populacional ou prospectiva. Antes de qualquer aplicação prática, seria necessária auditoria entre grupos e monitoramento de data drift, concept drift e reavaliações periódicas.
+
+### Causalidade e aplicação clínica
+
+O modelo identifica padrões estatísticos, não relações causais. Não é dispositivo médico e não fornece diagnóstico.
+
+## 14. Reprodutibilidade
+
+- `random_state=42` e split estratificado.
+- Preprocessamento e prevenção de leakage descritos neste README e no notebook.
+- Notebook com outputs preservados e `requirements.txt` disponível.
+- SHA-256 do dataset: `90A1E2E8BDCB4ABA54314A41D35D2AC3BE4763E459DF33951E08E415F527F5A8`.
+
+O hash permite verificar que o CSV local é o mesmo utilizado na execução final. O notebook oficial possui 164 células, 69 células de código, 95 Markdown, 30 imagens, execução sequencial de 1 a 69 e zero erros ou tracebacks gravados.
+
+## 15. Como executar o projeto
+
+Como o repositório ainda não foi publicado, use o placeholder abaixo:
+
+```bash
+git clone <URL_DO_REPOSITORIO>
+cd projeto-recuperacao-doenca-cardiaca
+python -m venv .venv
+```
+
+Ative o ambiente virtual, instale as dependências e abra o notebook:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+```bash
+python -m pip install -r requirements.txt
+jupyter notebook notebooks/projeto_recuperacao_doenca_cardiaca.ipynb
+```
+
+Antes da execução, coloque o dataset em `data/raw/heart_2020_cleaned.csv` e verifique seu SHA-256 para confirmar a reprodutibilidade.
+
+## 16. Resultados visuais
+
+O notebook preserva 30 imagens geradas ao longo das seis fases. Elas abrangem EDA, distribuição das classes, distribuições das variáveis, correlações, diagnóstico de possíveis outliers, balanceamento do treino, comparação de modelos, análise de overfitting, matrizes de confusão absolutas e normalizadas, comparação de FP/FN e comparação das métricas dos finalistas.
+
+## 17. Versionamento Git
+
+O desenvolvimento incremental foi organizado nas branches reais:
+
+- `chore/estrutura`
+- `fase/eda`
+- `fase/data-prep`
+- `fase/feature-engineering`
+- `fase/preparacao`
+- `fase/modelagem`
+- `fase/avaliacao-final`
+- `fase/documentacao-final`
+- `main`
+
+Cada fase concluída foi registrada separadamente e integrada à `main`. Nenhum remote ou endereço de publicação é presumido nesta documentação.
+
+## 18. Entregáveis
+
+Link do repositório: <URL_DO_REPOSITORIO>
+
+Link do vídeo: <ADICIONAR_LINK_APÓS_A_PUBLICAÇÃO>
+
+Os links serão atualizados após a publicação do repositório e do vídeo.
+
+## 19. Uso responsável
+
+> **Aviso:** este projeto é um protótipo acadêmico e não constitui diagnóstico médico. Seus resultados não devem orientar decisões clínicas sem validação apropriada. Correlação não implica causalidade, e o desempenho observado nesta base não garante desempenho em outras populações.
+
+Não houve validação externa, temporal, populacional ou prospectiva. Qualquer aplicação prática exigiria avaliação clínica independente, auditoria de viés e monitoramento contínuo.
