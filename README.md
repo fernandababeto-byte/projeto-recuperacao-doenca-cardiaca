@@ -11,6 +11,26 @@ O projeto estuda a variável-alvo `HeartDisease` e compara K-Nearest Neighbors (
 
 O resultado é um protótipo acadêmico de apoio à análise e à triagem hipotética. Ele não diagnostica doença, não estabelece causalidade e não está pronto para uso clínico.
 
+## Resumo executivo para a diretoria
+
+O projeto busca identificar padrões de propensão estatística associados à classe `HeartDisease = Yes`. Após a limpeza, essa classe representa 9,0353% dos 301.717 registros, caracterizando forte desbalanceamento. A comparação final considerou KNN com `K=9` e Árvore de Decisão com `max_depth=7`; o KNN foi selecionado no contexto acadêmico porque apresentou maior recall para `Yes` e menor FNR.
+
+| Indicador | KNN — K=9 | Árvore — max_depth=7 |
+|---|---:|---:|
+| Accuracy | 0.7080 | 0.7522 |
+| Balanced accuracy | 0.7298 | 0.7315 |
+| Precision — Yes | 0.2020 | 0.2238 |
+| Recall — Yes | 0.7564 | 0.7062 |
+| F1 — Yes | 0.3188 | 0.3399 |
+| Specificity | 0.7031 | 0.7568 |
+| FNR | 0.2436 | 0.2938 |
+| TN | 38.597 | 41.540 |
+| FP | 16.295 | 13.352 |
+| FN | 1.328 | 1.602 |
+| TP | 4.124 | 3.850 |
+
+O KNN produziu 274 falsos negativos a menos, redução aproximada de 17,10% em relação à Árvore, mas gerou 2.943 falsos positivos a mais. Assim, ele atende melhor à prioridade acadêmica de reduzir FN; a Árvore permanece como alternativa operacional quando se priorizam menos falsos positivos, maior velocidade, maior especificidade e interpretabilidade. Essa comparação orienta uma decisão didática e não autoriza diagnóstico ou implantação clínica.
+
 ## 2. Objetivos
 
 - Compreender os dados por meio de EDA.
@@ -44,7 +64,7 @@ Distribuição de `HeartDisease` após a limpeza:
 
 Há forte desbalanceamento entre as classes. A referência já documentada para o arquivo é [heart_2020_cleaned.csv](https://drive.google.com/file/d/1hWWx6LmSOSCc3U-_aqzCrlWKMbosVLWC/view?usp=sharing); não são feitas afirmações adicionais sobre origem ou licença.
 
-## 4. Variáveis
+## 4. Dicionário de dados
 
 A base original contém 17 preditoras e uma variável-alvo. No fluxo de preparação, foram usadas cinco preditoras numéricas (`BMI`, `PhysicalHealth`, `MentalHealth`, `SleepTime` e `Dias_Saude_Debilitada`) e 13 categóricas.
 
@@ -55,6 +75,30 @@ Dias_Saude_Debilitada = PhysicalHealth + MentalHealth
 ```
 
 Ela representa a soma dos dias de comprometimento físico e mental, com intervalo compatível com 0 a 60. As variáveis originais foram mantidas. Essa decisão pode introduzir redundância entre a feature derivada, `PhysicalHealth` e `MentalHealth`, reconhecida como limitação. Após a engenharia de atributos, o dataframe de features possui 19 colunas, com 18 preditoras em `X` e o alvo separado.
+
+O dicionário abaixo reúne as 18 colunas originais e a variável derivada. Os grupos seguem os tipos usados no pipeline; as descrições não acrescentam limiares clínicos ou regras de coleta que não estejam documentados no projeto.
+
+| Variável | Tipo/Grupo | Descrição |
+|---|---|---|
+| `HeartDisease` | Categórica — alvo | Variável-alvo binária, com classes `No` e `Yes`. No processamento, foi mapeada como `No = 0` e `Yes = 1`; o alvo foi mantido fora de `X`. |
+| `BMI` | Numérica — preditora original | Valor numérico de BMI presente na base e preservado sem corte clínico arbitrário. |
+| `Smoking` | Categórica — preditora original | Indicador categórico binário de tabagismo registrado na base. |
+| `AlcoholDrinking` | Categórica — preditora original | Indicador categórico binário associado ao consumo de álcool conforme o registro da base. |
+| `Stroke` | Categórica — preditora original | Indicador categórico binário de ocorrência de AVC registrada na base. |
+| `PhysicalHealth` | Numérica — preditora original | Quantidade de dias relatados de comprometimento da saúde física, com faixa válida documentada de 0 a 30. |
+| `MentalHealth` | Numérica — preditora original | Quantidade de dias relatados de comprometimento da saúde mental, com faixa válida documentada de 0 a 30. |
+| `DiffWalking` | Categórica — preditora original | Indicador categórico binário de dificuldade para caminhar registrada na base. |
+| `Sex` | Categórica — preditora original | Categoria de sexo registrada na base. |
+| `AgeCategory` | Categórica — preditora original | Faixa etária categorizada. |
+| `Race` | Categórica — preditora original | Categoria de raça registrada na base. |
+| `Diabetic` | Categórica — preditora original | Situação categórica de diabetes registrada na base. |
+| `PhysicalActivity` | Categórica — preditora original | Indicador categórico binário de atividade física registrado na base. |
+| `GenHealth` | Categórica — preditora original | Avaliação categórica do estado geral de saúde registrada na base. |
+| `SleepTime` | Numérica — preditora original | Medida numérica de tempo de sono; os valores documentados após a limpeza permanecem entre 1 e 24. |
+| `Asthma` | Categórica — preditora original | Indicador categórico binário de asma registrado na base. |
+| `KidneyDisease` | Categórica — preditora original | Indicador categórico binário de doença renal registrado na base. |
+| `SkinCancer` | Categórica — preditora original | Indicador categórico binário de câncer de pele registrado na base. |
+| `Dias_Saude_Debilitada` | Numérica — preditora derivada | Soma determinística `PhysicalHealth + MentalHealth`, com faixa teórica de 0 a 60. Não representa necessariamente dias únicos e pode ser redundante em relação às duas componentes originais. |
 
 ## 5. Estrutura do projeto
 
@@ -214,6 +258,12 @@ Um FN é um registro realmente `Yes` previsto como `No`. Em uma triagem hipotét
 | TP / FN / FP / TN | 4.124 / 1.328 / 16.295 / 38.597 |
 
 O KNN venceu porque a prioridade acadêmica definida foi recall de `Yes` e menor FNR, reduzindo FN. Isso não o torna universalmente superior: sua precision para `Yes` é 0.2020, há 16.295 FP, a specificity é menor que a da Árvore, a predição é muito mais lenta e a interpretabilidade é menor.
+
+### Veredito de negócios
+
+Para o contexto acadêmico adotado, o KNN com `K=9` é recomendado quando se atribui maior custo aos falsos negativos, pois identificou uma proporção maior dos casos positivos reais. Em um cenário hipotético de triagem, um FN poderia representar um caso positivo classificado como negativo, contribuindo para falsa sensação de segurança ou menor encaminhamento para avaliação. Um FP poderia provocar mais alertas, exames, encaminhamentos, ansiedade, custos e carga operacional; essas consequências são possibilidades contextuais e não efeitos medidos pelo projeto.
+
+O KNN reduz FN, mas aumenta FP. A Árvore com `max_depth=7` reduz falsos positivos e apresenta maior especificidade, velocidade e interpretabilidade, sendo a alternativa mais coerente quando esses fatores recebem maior peso. Esta recomendação é restrita ao contexto acadêmico do projeto e não constitui indicação de uso clínico real.
 
 ## 11. Modelo alternativo
 
