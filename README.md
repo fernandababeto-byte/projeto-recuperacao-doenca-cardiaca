@@ -265,6 +265,51 @@ Para o contexto acadêmico adotado, o KNN com `K=9` é recomendado quando se atr
 
 O KNN reduz FN, mas aumenta FP. A Árvore com `max_depth=7` reduz falsos positivos e apresenta maior especificidade, velocidade e interpretabilidade, sendo a alternativa mais coerente quando esses fatores recebem maior peso. Esta recomendação é restrita ao contexto acadêmico do projeto e não constitui indicação de uso clínico real.
 
+#### Análise econômica do trade-off entre FP e FN
+
+O enunciado não atribui valores monetários reais a falsos positivos ou falsos negativos. Portanto, não seria metodologicamente correto inventar valores em reais ou afirmar uma economia financeira efetivamente observada. Para tornar o trade-off quantitativo sem extrapolar os dados, considere:
+
+- `C_FN`: custo médio associado a um falso negativo;
+- `C_FP`: custo médio associado a um falso positivo.
+
+Com as contagens observadas no teste, os custos simplificados de classificação incorreta são:
+
+```text
+Custo de erros do KNN = 1.328 × C_FN + 16.295 × C_FP
+Custo de erros da Árvore = 1.602 × C_FN + 13.352 × C_FP
+```
+
+O KNN apresenta 274 FN a menos, mas 2.943 FP a mais. Ele possui menor custo de erro quando:
+
+```text
+1.328 × C_FN + 16.295 × C_FP < 1.602 × C_FN + 13.352 × C_FP
+2.943 × C_FP < 274 × C_FN
+C_FN / C_FP > 2.943 / 274 ≈ 10,74
+```
+
+Assim, se o custo médio de deixar de identificar um positivo real for superior a aproximadamente 10,74 vezes o custo médio de gerar um falso alerta, o KNN apresenta menor custo esperado de erro entre os dois modelos avaliados. Se essa relação for inferior a aproximadamente 10,74, a Árvore pode ser economicamente mais favorável por reduzir 2.943 falsos positivos. Se for aproximadamente igual a 10,74, os custos de classificação incorreta ficam próximos do ponto de equilíbrio segundo esta formulação simplificada.
+
+#### Interpretação operacional e carga de alertas
+
+No cenário hipotético da atividade, um falso negativo é um registro `Yes` classificado como `No`. Isso poderia fazer com que um caso que mereceria avaliação adicional não fosse sinalizado; quando esse erro recebe alto custo relativo, maior recall e menor FNR tornam-se prioritários. Um falso positivo é um registro `No` classificado como `Yes` e poderia aumentar a quantidade de alertas, avaliações adicionais, possíveis encaminhamentos, utilização de recursos, carga operacional, custos administrativos ou assistenciais e preocupação ou ansiedade desnecessária. Esses impactos são possibilidades operacionais, não efeitos efetivamente medidos na base.
+
+| Indicador de carga operacional | KNN — K=9 | Árvore — max_depth=7 |
+|---|---:|---:|
+| `positive_prediction_rate` | 0.3384 | 0.2851 |
+| `alerts_per_true_positive` | 4.9513 | 4.4681 |
+
+O KNN sinaliza uma parcela maior do conjunto, o que contribui para seu maior recall, mas amplia a carga de falsos alertas. A Árvore apresenta menor proporção de registros sinalizados e menor quantidade relativa de alertas por verdadeiro positivo. Não foi atribuído custo monetário por alerta.
+
+#### Veredito executivo
+
+Considerando a premissa adotada neste projeto de que o custo de um falso negativo é prioritário no cenário hipotético de triagem, o KNN com `K=9` permanece como o modelo selecionado. A justificativa quantitativa é seu recall de `Yes` de 0.7564, FNR de 0.2436 e 1.328 FN — 274 falsos negativos a menos que a Árvore.
+
+A análise de ponto de equilíbrio mostra que essa decisão também é economicamente coerente caso o custo médio atribuído a um falso negativo seja superior a aproximadamente 10,74 vezes o custo médio de um falso positivo. Se a organização atribuir menor diferença de custo entre FN e FP, ou possuir capacidade operacional limitada para processar alertas, a Árvore com `max_depth=7` pode ser a alternativa mais adequada, pois gera 2.943 FP a menos, apresenta maior especificidade e possui tempo de predição muito inferior.
+
+A escolha do KNN não elimina suas desvantagens: precision de `Yes` de 0.2020, 16.295 FP, specificity de 0.7031, tempo de predição de 5.7728 s — contra 0.0041 s da Árvore — e menor interpretabilidade. Trata-se de uma decisão fundamentada no custo relativo dos erros, não de superioridade geral.
+
+No cenário empresarial hipotético proposto pela atividade, o KNN com `K=9` é o modelo recomendado para avançar como candidato prioritário a uma etapa de produção e validação, sob a premissa de maior custo dos falsos negativos. Isso não constitui recomendação para implantação clínica real. Uma implantação real exigiria validação externa, temporal e populacional, auditoria de viés, avaliação clínica especializada, definição real dos custos de erro e monitoramento de data drift e concept drift.
+
 ## 11. Modelo alternativo
 
 **Árvore de Decisão com max_depth=7** é uma alternativa operacionalmente atraente quando a prioridade for reduzir FP, aumentar specificity, aumentar precision e F1, reduzir drasticamente o tempo de predição, aumentar interpretabilidade ou reduzir carga de alertas.
